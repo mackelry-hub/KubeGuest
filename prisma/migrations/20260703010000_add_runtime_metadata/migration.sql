@@ -1,0 +1,5 @@
+ALTER TABLE "Message"
+ADD COLUMN "handledByPod" VARCHAR(120) NOT NULL DEFAULT 'local-runtime',
+ADD COLUMN "podNamespace" VARCHAR(80) NOT NULL DEFAULT 'local',
+ADD COLUMN "nodeName" VARCHAR(120) NOT NULL DEFAULT 'local-node',
+ADD COLUMN "appVersion" VARCHAR(40) NOT NULL DEFAULT '0.1.0';

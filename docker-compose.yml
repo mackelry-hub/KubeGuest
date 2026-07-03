@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: kubeguest-postgres
+    environment:
+      POSTGRES_DB: kubeguest
+      POSTGRES_USER: kubeguest
+      POSTGRES_PASSWORD: kubeguest
+    ports:
+      - "55432:5432"
+    volumes:
+      - kubeguest-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kubeguest -d kubeguest"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+    container_name: kubeguest-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://kubeguest:kubeguest@postgres:5432/kubeguest?schema=public
+      NEXT_TELEMETRY_DISABLED: "1"
+      APP_VERSION: "0.1.0"
+    ports:
+      - "3000:3000"
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run start"]
+
+volumes:
+  kubeguest-postgres-data:
